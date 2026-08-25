@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizHub - Business Management Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">B</div>
+          <span>BizHub</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="switchPage('dashboard')">
+          <i class="fas fa-home"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('invoices')">
+          <i class="fas fa-receipt"></i>
+          <span>Invoices</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('quotes')">
+          <i class="fas fa-file-invoice"></i>
+          <span>Quotes</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('jobs')">
+          <i class="fas fa-briefcase"></i>
+          <span>Jobs</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('calculator')">
+          <i class="fas fa-calculator"></i>
+          <span>Cost Calculator</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-container">
+      <!-- Header -->
+      <header class="header">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search...">
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn">
+            <i class="fas fa-bell"></i>
+          </button>
+          <div class="user-avatar">AM</div>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+          <div class="page-header">
+            <h1>Dashboard</h1>
+            <p>Business overview and key metrics</p>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <label>Total revenue</label>
+              <p class="metric-value">$24,580</p>
+            </div>
+            <div class="metric-card">
+              <label>Invoices sent</label>
+              <p class="metric-value">12</p>
+            </div>
+            <div class="metric-card">
+              <label>Pending quotes</label>
+              <p class="metric-value">3</p>
+            </div>
+            <div class="metric-card">
+              <label>Active jobs</label>
+              <p class="metric-value">5</p>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <h3>Recent invoices</h3>
+              <div class="invoice-list">
+                <div class="invoice-item">
+                  <div>
+                    <p class="invoice-id">INV-001</p>
+                    <p class="invoice-client">Acme Corp</p>
+                  </div>
+                  <div class="invoice-status">
+                    <span class="badge badge-success">Paid</span>
+                    <p class="invoice-amount">$2,500</p>
+                  </div>
+                </div>
+                <div class="invoice-item">
+                  <div>
+                    <p class="invoice-id">INV-002</p>
+                    <p class="invoice-client">Tech Solutions</p>
+                  </div>
+                  <div class="invoice-status">
+                    <span class="badge badge-warning">Pending</span>
+                    <p class="invoice-amount">$3,200</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Active jobs</h3>
+              <div class="jobs-list">
+                <div class="job-item">
+                  <p class="job-title">Website Redesign</p>
+                  <p class="job-client">Acme Corp</p>
+                  <div class="progress-bar">
+                    <div class="progress" style="width: 65%"></div>
+                  </div>
+                  <p class="progress-text">65%</p>
+                </div>
+                <div class="job-item">
+                  <p class="job-title">Mobile App Dev</p>
+                  <p class="job-client">Tech Solutions</p>
+                  <div class="progress-bar">
+                    <div class="progress" style="width: 40%"></div>
+                  </div>
+                  <p class="progress-text">40%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoices Page -->
+        <div id="invoices-page" class="page">
+          <div class="page-header">
+            <h1>Invoices</h1>
+            <p>Manage and track all invoices</p>
+          </div>
+          <button class="btn btn-primary" onclick="createInvoice()">
+            <i class="fas fa-plus"></i> Create invoice
+          </button>
+          <div class="invoices-list" id="invoicesList">
+            <div class="invoice-card">
+              <div class="invoice-header">
+                <div>
+                  <p class="invoice-id">INV-001 - Acme Corp</p>
+                  <p class="invoice-date">Due: Jan 15, 2024</p>
+                </div>
+                <div class="invoice-right">
+                  <p class="invoice-amount">$2,500</p>
+                  <span class="badge badge-success">Paid</span>
+                </div>
+              </div>
+            </div>
+            <div class="invoice-card">
+              <div class="invoice-header">
+                <div>
+                  <p class="invoice-id">INV-002 - Tech Solutions</p>
+                  <p class="invoice-date">Due: Jan 20, 2024</p>
+                </div>
+                <div class="invoice-right">
+                  <p class="invoice-amount">$3,200</p>
+                  <span class="badge badge-warning">Pending</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quotes Page -->
+        <div id="quotes-page" class="page">
+          <div class="page-header">
+            <h1>Quotes</h1>
+            <p>Create and manage quotes</p>
+          </div>
+          <button class="btn btn-primary" onclick="createQuote()">
+            <i class="fas fa-plus"></i> New quote
+          </button>
+          <div class="quotes-grid" id="quotesList">
+            <div class="quote-card">
+              <p class="quote-id">QT-001</p>
+              <p class="quote-title">Website Redesign</p>
+              <div class="quote-footer">
+                <p class="quote-amount">$4,500</p>
+                <span class="badge badge-accent">Sent</span>
+              </div>
+            </div>
+            <div class="quote-card">
+              <p class="quote-id">QT-002</p>
+              <p class="quote-title">Mobile App</p>
+              <div class="quote-footer">
+                <p class="quote-amount">$8,000</p>
+                <span class="badge badge-success">Accepted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jobs Page -->
+        <div id="jobs-page" class="page">
+          <div class="page-header">
+            <h1>Jobs</h1>
+            <p>Track project and job progress</p>
+          </div>
+          <button class="btn btn-primary" onclick="createJob()">
+            <i class="fas fa-plus"></i> New job
+          </button>
+          <div class="jobs-grid" id="jobsList">
+            <div class="job-card">
+              <div class="job-header">
+                <div>
+                  <p class="job-id">JOB-001: Website Redesign</p>
+                  <p class="job-meta">Acme Corp • Started Jan 5</p>
+                </div>
+                <span class="badge badge-warning">In Progress</span>
+              </div>
+              <div class="progress-section">
+                <div class="progress-header">
+                  <p>Progress</p>
+                  <p>65%</p>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress" style="width: 65%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="job-card">
+              <div class="job-header">
+                <div>
+                  <p class="job-id">JOB-002: Mobile App Dev</p>
+                  <p class="job-meta">Tech Solutions • Started Dec 20</p>
+                </div>
+                <span class="badge badge-warning">In Progress</span>
+              </div>
+              <div class="progress-section">
+                <div class="progress-header">
+                  <p>Progress</p>
+                  <p>40%</p>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress" style="width: 40%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost Calculator Page -->
+        <div id="calculator-page" class="page">
+          <div class="page-header">
+            <h1>Cost Calculator</h1>
+            <p>Calculate project costs and pricing</p>
+          </div>
+
+          <div class="calculator-grid">
+            <div class="calculator-left">
+              <h3>Expenses</h3>
+              <div id="expensesList" class="expenses-list"></div>
+              <button class="btn btn-secondary" onclick="addExpense()">
+                <i class="fas fa-plus"></i> Add expense
+              </button>
+
+              <div class="profit-section">
+                <label>Profit margin</label>
+                <div class="margin-controls">
+                  <input type="range" id="marginSlider" min="0" max="100" value="30" step="1" 
+                         oninput="updateMargin(this.value)">
+                  <input type="number" id="marginInput" value="30" min="0" max="100" step="0.1" 
+                         onchange="updateMargin(this.value)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="calculator-right">
+              <div class="summary-cards">
+                <div class="summary-card">
+                  <label>Total cost</label>
+                  <p id="totalCostDisplay" class="summary-value">0.00</p>
+                </div>
+                <div class="summary-card">
+                  <label>Profit</label>
+                  <p id="profitDisplay" class="summary-value">0.00</p>
+                </div>
+                <div class="summary-card accent">
+                  <label>Selling price</label>
+                  <p id="sellingPriceDisplay" class="summary-value">0.00</p>
+                </div>
+              </div>
+
+              <div class="breakdown-table">
+                <h3>Summary</h3>
+                <table>
+                  <tbody id="tableBody"></tbody>
+                  <tfoot>
+                    <tr>
+                      <td>Total</td>
+                      <td id="totalCostTable">0.00</td>
+                    </tr>
+                    <tr class="profit-row">
+                      <td>Profit</td>
+                      <td id="profitTable">0.00</td>
+                    </tr>
+                    <tr class="price-row">
+                      <td>Price</td>
+                      <td id="sellingPriceTable">0.00</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
