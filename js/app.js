@@ -3,6 +3,24 @@ let currentPage = 'dashboard';
 let expenses = [{id: 1, name: 'Material', amount: 0}];
 let nextExpenseId = 2;
 let profitMargin = 30;
+let taxSlab = 0; // 0% or 20%
+
+// Data storage
+let invoices = [
+  {id: 'INV-001', client: 'Acme Corp', amount: 2500, status: 'Paid', date: '2024-01-15'},
+  {id: 'INV-002', client: 'Tech Solutions', amount: 3200, status: 'Pending', date: '2024-01-20'}
+];
+let quotes = [
+  {id: 'QT-001', title: 'Website Redesign', amount: 4500, status: 'Sent'},
+  {id: 'QT-002', title: 'Mobile App', amount: 8000, status: 'Accepted'}
+];
+let jobs = [
+  {id: 'JOB-001', title: 'Website Redesign', client: 'Acme Corp', progress: 65, status: 'In Progress'},
+  {id: 'JOB-002', title: 'Mobile App Dev', client: 'Tech Solutions', progress: 40, status: 'In Progress'}
+];
+
+let editingId = null;
+let editingType = null;
 
 // ==========================================
 // PAGE NAVIGATION
@@ -73,11 +91,15 @@ function updateMargin(value) {
 function calculateTotals() {
   const totalCost = expenses.reduce((sum, e) => sum + e.amount, 0);
   const profit = Math.round((totalCost * profitMargin / 100) * 100) / 100;
-  const sellingPrice = Math.round((totalCost + profit) * 100) / 100;
+  const priceBeforeTax = Math.round((totalCost + profit) * 100) / 100;
+  const tax = Math.round((priceBeforeTax * taxSlab / 100) * 100) / 100;
+  const sellingPrice = Math.round((priceBeforeTax + tax) * 100) / 100;
   
   return {
     totalCost: Math.round(totalCost * 100) / 100,
     profit,
+    priceBeforeTax,
+    tax,
     sellingPrice
   };
 }
@@ -105,11 +127,14 @@ function renderExpenses() {
     </div>
   `).join('');
 
-  const {totalCost, profit, sellingPrice} = calculateTotals();
+  const {totalCost, profit, priceBeforeTax, tax, sellingPrice} = calculateTotals();
   
   // Update display cards
   document.getElementById('totalCostDisplay').textContent = formatCurrency(totalCost);
   document.getElementById('profitDisplay').textContent = formatCurrency(profit);
+  if (document.getElementById('taxDisplay')) {
+    document.getElementById('taxDisplay').textContent = formatCurrency(tax) + ' (' + taxSlab + '%)';
+  }
   document.getElementById('sellingPriceDisplay').textContent = formatCurrency(sellingPrice);
 
   // Update breakdown table
@@ -124,6 +149,9 @@ function renderExpenses() {
   // Update table totals
   document.getElementById('totalCostTable').textContent = formatCurrency(totalCost);
   document.getElementById('profitTable').textContent = formatCurrency(profit);
+  if (document.getElementById('taxTable')) {
+    document.getElementById('taxTable').textContent = formatCurrency(tax);
+  }
   document.getElementById('sellingPriceTable').textContent = formatCurrency(sellingPrice);
 }
 
@@ -132,18 +160,87 @@ function renderExpenses() {
 // ==========================================
 
 function createInvoice() {
-  alert('Invoice creation modal would open here');
-  // TODO: Implement invoice creation modal
+  editingId = null;
+  editingType = 'invoice';
+  document.getElementById('modalTitle').textContent = 'Create Invoice';
+  document.getElementById('invoiceClient').value = '';
+  document.getElementById('invoiceAmount').value = '';
+  document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('invoiceStatus').value = 'Pending';
+  document.getElementById('invoiceModal').style.display = 'block';
 }
 
 function editInvoice(id) {
-  alert('Edit invoice: ' + id);
+  const invoice = invoices.find(i => i.id === id);
+  if (!invoice) return;
+  
+  editingId = id;
+  editingType = 'invoice';
+  document.getElementById('modalTitle').textContent = 'Edit Invoice';
+  document.getElementById('invoiceClient').value = invoice.client;
+  document.getElementById('invoiceAmount').value = invoice.amount;
+  document.getElementById('invoiceDate').value = invoice.date;
+  document.getElementById('invoiceStatus').value = invoice.status;
+  document.getElementById('invoiceModal').style.display = 'block';
 }
 
 function deleteInvoice(id) {
   if (confirm('Are you sure you want to delete this invoice?')) {
-    alert('Invoice deleted');
+    invoices = invoices.filter(i => i.id !== id);
+    renderInvoices();
   }
+}
+
+function saveInvoice() {
+  const client = document.getElementById('invoiceClient').value;
+  const amount = parseFloat(document.getElementById('invoiceAmount').value);
+  const date = document.getElementById('invoiceDate').value;
+  const status = document.getElementById('invoiceStatus').value;
+  
+  if (!client || !amount) {
+    alert('Please fill in all fields');
+    return;
+  }
+  
+  if (editingId) {
+    const invoice = invoices.find(i => i.id === editingId);
+    invoice.client = client;
+    invoice.amount = amount;
+    invoice.date = date;
+    invoice.status = status;
+  } else {
+    const newId = 'INV-' + String(invoices.length + 1).padStart(3, '0');
+    invoices.push({id: newId, client, amount, date, status});
+  }
+  
+  renderInvoices();
+  closeInvoiceModal();
+}
+
+function renderInvoices() {
+  const list = document.getElementById('invoicesList');
+  list.innerHTML = invoices.map(inv => `
+    <div class="invoice-card">
+      <div class="invoice-header">
+        <div>
+          <p class="invoice-id">${inv.id} - ${inv.client}</p>
+          <p class="invoice-date">Due: ${inv.date}</p>
+        </div>
+        <div class="invoice-right">
+          <p class="invoice-amount">${formatCurrency(inv.amount)}</p>
+          <span class="badge badge-${inv.status === 'Paid' ? 'success' : 'warning'}">${inv.status}</span>
+        </div>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 10px;">
+        <button class="btn btn-small" onclick="editInvoice('${inv.id}')">Edit</button>
+        <button class="btn btn-small btn-danger" onclick="deleteInvoice('${inv.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function closeInvoiceModal() {
+  document.getElementById('invoiceModal').style.display = 'none';
 }
 
 // ==========================================
@@ -151,16 +248,77 @@ function deleteInvoice(id) {
 // ==========================================
 
 function createQuote() {
-  alert('Quote creation modal would open here');
-  // TODO: Implement quote creation modal
+  editingId = null;
+  editingType = 'quote';
+  document.getElementById('quoteTitle').value = '';
+  document.getElementById('quoteAmount').value = '';
+  document.getElementById('quoteStatus').value = 'Sent';
+  document.getElementById('quoteModal').style.display = 'block';
 }
 
 function editQuote(id) {
-  alert('Edit quote: ' + id);
+  const quote = quotes.find(q => q.id === id);
+  if (!quote) return;
+  
+  editingId = id;
+  editingType = 'quote';
+  document.getElementById('quoteTitle').value = quote.title;
+  document.getElementById('quoteAmount').value = quote.amount;
+  document.getElementById('quoteStatus').value = quote.status;
+  document.getElementById('quoteModal').style.display = 'block';
 }
 
-function sendQuote(id) {
-  alert('Quote sent to customer');
+function deleteQuote(id) {
+  if (confirm('Are you sure you want to delete this quote?')) {
+    quotes = quotes.filter(q => q.id !== id);
+    renderQuotes();
+  }
+}
+
+function saveQuote() {
+  const title = document.getElementById('quoteTitle').value;
+  const amount = parseFloat(document.getElementById('quoteAmount').value);
+  const status = document.getElementById('quoteStatus').value;
+  
+  if (!title || !amount) {
+    alert('Please fill in all fields');
+    return;
+  }
+  
+  if (editingId) {
+    const quote = quotes.find(q => q.id === editingId);
+    quote.title = title;
+    quote.amount = amount;
+    quote.status = status;
+  } else {
+    const newId = 'QT-' + String(quotes.length + 1).padStart(3, '0');
+    quotes.push({id: newId, title, amount, status});
+  }
+  
+  renderQuotes();
+  closeQuoteModal();
+}
+
+function renderQuotes() {
+  const list = document.getElementById('quotesList');
+  list.innerHTML = quotes.map(quote => `
+    <div class="quote-card">
+      <p class="quote-id">${quote.id}</p>
+      <p class="quote-title">${quote.title}</p>
+      <div class="quote-footer">
+        <p class="quote-amount">${formatCurrency(quote.amount)}</p>
+        <span class="badge badge-${quote.status === 'Accepted' ? 'success' : 'accent'}">${quote.status}</span>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 10px;">
+        <button class="btn btn-small" onclick="editQuote('${quote.id}')">Edit</button>
+        <button class="btn btn-small btn-danger" onclick="deleteQuote('${quote.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function closeQuoteModal() {
+  document.getElementById('quoteModal').style.display = 'none';
 }
 
 // ==========================================
@@ -168,16 +326,98 @@ function sendQuote(id) {
 // ==========================================
 
 function createJob() {
-  alert('Job creation modal would open here');
-  // TODO: Implement job creation modal
+  editingId = null;
+  editingType = 'job';
+  document.getElementById('jobTitle').value = '';
+  document.getElementById('jobClient').value = '';
+  document.getElementById('jobProgress').value = '0';
+  document.getElementById('jobStatus').value = 'In Progress';
+  document.getElementById('jobModal').style.display = 'block';
+}
+
+function editJob(id) {
+  const job = jobs.find(j => j.id === id);
+  if (!job) return;
+  
+  editingId = id;
+  editingType = 'job';
+  document.getElementById('jobTitle').value = job.title;
+  document.getElementById('jobClient').value = job.client;
+  document.getElementById('jobProgress').value = job.progress;
+  document.getElementById('jobStatus').value = job.status;
+  document.getElementById('jobModal').style.display = 'block';
+}
+
+function deleteJob(id) {
+  if (confirm('Are you sure you want to delete this job?')) {
+    jobs = jobs.filter(j => j.id !== id);
+    renderJobs();
+  }
+}
+
+function saveJob() {
+  const title = document.getElementById('jobTitle').value;
+  const client = document.getElementById('jobClient').value;
+  const progress = parseInt(document.getElementById('jobProgress').value);
+  const status = document.getElementById('jobStatus').value;
+  
+  if (!title || !client || progress < 0 || progress > 100) {
+    alert('Please fill in all fields correctly');
+    return;
+  }
+  
+  if (editingId) {
+    const job = jobs.find(j => j.id === editingId);
+    job.title = title;
+    job.client = client;
+    job.progress = progress;
+    job.status = status;
+  } else {
+    const newId = 'JOB-' + String(jobs.length + 1).padStart(3, '0');
+    jobs.push({id: newId, title, client, progress, status});
+  }
+  
+  renderJobs();
+  closeJobModal();
+}
+
+function renderJobs() {
+  const list = document.getElementById('jobsList');
+  list.innerHTML = jobs.map(job => `
+    <div class="job-card">
+      <div class="job-header">
+        <div>
+          <p class="job-id">${job.id}: ${job.title}</p>
+          <p class="job-meta">${job.client} • ${job.status}</p>
+        </div>
+        <span class="badge badge-${job.progress === 100 ? 'success' : 'warning'}">${job.progress}%</span>
+      </div>
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress" style="width: ${job.progress}%"></div>
+        </div>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 10px;">
+        <button class="btn btn-small" onclick="editJob('${job.id}')">Edit</button>
+        <button class="btn btn-small btn-danger" onclick="deleteJob('${job.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function closeJobModal() {
+  document.getElementById('jobModal').style.display = 'none';
 }
 
 function updateJobProgress(jobId, progress) {
-  alert('Update job ' + jobId + ' to ' + progress + '%');
-}
-
-function completeJob(jobId) {
-  alert('Job ' + jobId + ' marked as complete');
+  const job = jobs.find(j => j.id === jobId);
+  if (job) {
+    job.progress = progress;
+    if (progress === 100) {
+      job.status = 'Complete';
+    }
+    renderJobs();
+  }
 }
 
 // ==========================================
@@ -185,7 +425,7 @@ function completeJob(jobId) {
 // ==========================================
 
 function formatCurrency(amount) {
-  return '$' + amount.toFixed(2);
+  return '£' + amount.toFixed(2);
 }
 
 function formatDate(date) {
@@ -230,8 +470,30 @@ document.addEventListener('DOMContentLoaded', function() {
   // Initialize calculator with default expense
   renderExpenses();
   
+  // Initialize lists
+  renderInvoices();
+  renderQuotes();
+  renderJobs();
+  
   // Mark first nav item as active
   document.querySelector('.nav-item').classList.add('active');
+  
+  // Close modals when clicking outside
+  window.onclick = function(event) {
+    const invoiceModal = document.getElementById('invoiceModal');
+    const quoteModal = document.getElementById('quoteModal');
+    const jobModal = document.getElementById('jobModal');
+    
+    if (event.target === invoiceModal) {
+      invoiceModal.style.display = 'none';
+    }
+    if (event.target === quoteModal) {
+      quoteModal.style.display = 'none';
+    }
+    if (event.target === jobModal) {
+      jobModal.style.display = 'none';
+    }
+  };
   
   console.log('BizHub Platform initialized');
 });

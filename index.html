@@ -77,7 +77,7 @@
           <div class="metrics-grid">
             <div class="metric-card">
               <label>Total revenue</label>
-              <p class="metric-value">$24,580</p>
+              <p class="metric-value">£24,580</p>
             </div>
             <div class="metric-card">
               <label>Invoices sent</label>
@@ -104,7 +104,7 @@
                   </div>
                   <div class="invoice-status">
                     <span class="badge badge-success">Paid</span>
-                    <p class="invoice-amount">$2,500</p>
+                    <p class="invoice-amount">£2,500</p>
                   </div>
                 </div>
                 <div class="invoice-item">
@@ -114,7 +114,7 @@
                   </div>
                   <div class="invoice-status">
                     <span class="badge badge-warning">Pending</span>
-                    <p class="invoice-amount">$3,200</p>
+                    <p class="invoice-amount">£3,200</p>
                   </div>
                 </div>
               </div>
@@ -161,7 +161,7 @@
                   <p class="invoice-date">Due: Jan 15, 2024</p>
                 </div>
                 <div class="invoice-right">
-                  <p class="invoice-amount">$2,500</p>
+                  <p class="invoice-amount">£2,500</p>
                   <span class="badge badge-success">Paid</span>
                 </div>
               </div>
@@ -173,7 +173,7 @@
                   <p class="invoice-date">Due: Jan 20, 2024</p>
                 </div>
                 <div class="invoice-right">
-                  <p class="invoice-amount">$3,200</p>
+                  <p class="invoice-amount">£3,200</p>
                   <span class="badge badge-warning">Pending</span>
                 </div>
               </div>
@@ -195,7 +195,7 @@
               <p class="quote-id">QT-001</p>
               <p class="quote-title">Website Redesign</p>
               <div class="quote-footer">
-                <p class="quote-amount">$4,500</p>
+                <p class="quote-amount">£4,500</p>
                 <span class="badge badge-accent">Sent</span>
               </div>
             </div>
@@ -203,7 +203,7 @@
               <p class="quote-id">QT-002</p>
               <p class="quote-title">Mobile App</p>
               <div class="quote-footer">
-                <p class="quote-amount">$8,000</p>
+                <p class="quote-amount">£8,000</p>
                 <span class="badge badge-success">Accepted</span>
               </div>
             </div>
@@ -284,6 +284,14 @@
                   <span>%</span>
                 </div>
               </div>
+
+              <div class="tax-section" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                <label>Tax slab</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                  <button class="btn btn-secondary" onclick="taxSlab = 0; renderExpenses()" style="flex: 1; background: ${taxSlab === 0 ? '#007bff' : '#6c757d'}; color: white;">0% No Tax</button>
+                  <button class="btn btn-secondary" onclick="taxSlab = 20; renderExpenses()" style="flex: 1; background: ${taxSlab === 20 ? '#007bff' : '#6c757d'}; color: white;">20% VAT</button>
+                </div>
+              </div>
             </div>
 
             <div class="calculator-right">
@@ -295,6 +303,10 @@
                 <div class="summary-card">
                   <label>Profit</label>
                   <p id="profitDisplay" class="summary-value">0.00</p>
+                </div>
+                <div class="summary-card">
+                  <label>Tax</label>
+                  <p id="taxDisplay" class="summary-value">0.00 (0%)</p>
                 </div>
                 <div class="summary-card accent">
                   <label>Selling price</label>
@@ -315,8 +327,12 @@
                       <td>Profit</td>
                       <td id="profitTable">0.00</td>
                     </tr>
+                    <tr class="tax-row">
+                      <td>Tax</td>
+                      <td id="taxTable">0.00</td>
+                    </tr>
                     <tr class="price-row">
-                      <td>Price</td>
+                      <td>Final Price</td>
                       <td id="sellingPriceTable">0.00</td>
                     </tr>
                   </tfoot>
@@ -328,6 +344,227 @@
       </div>
     </div>
   </div>
+
+  <!-- Invoice Modal -->
+  <div id="invoiceModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Create Invoice</h2>
+        <button class="close-btn" onclick="closeInvoiceModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Client Name</label>
+          <input type="text" id="invoiceClient" placeholder="Enter client name">
+        </div>
+        <div class="form-group">
+          <label>Amount (£)</label>
+          <input type="number" id="invoiceAmount" placeholder="0.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="invoiceDate">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="invoiceStatus">
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeInvoiceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveInvoice()">Save Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote Modal -->
+  <div id="quoteModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Quote</h2>
+        <button class="close-btn" onclick="closeQuoteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Quote Title</label>
+          <input type="text" id="quoteTitle" placeholder="e.g., Website Redesign">
+        </div>
+        <div class="form-group">
+          <label>Amount (£)</label>
+          <input type="number" id="quoteAmount" placeholder="0.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="quoteStatus">
+            <option value="Sent">Sent</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeQuoteModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveQuote()">Save Quote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job Modal -->
+  <div id="jobModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Job</h2>
+        <button class="close-btn" onclick="closeJobModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Job Title</label>
+          <input type="text" id="jobTitle" placeholder="e.g., Website Redesign">
+        </div>
+        <div class="form-group">
+          <label>Client Name</label>
+          <input type="text" id="jobClient" placeholder="Enter client name">
+        </div>
+        <div class="form-group">
+          <label>Progress (%)</label>
+          <input type="number" id="jobProgress" placeholder="0" min="0" max="100">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="jobStatus">
+            <option value="In Progress">In Progress</option>
+            <option value="Complete">Complete</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeJobModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveJob()">Save Job</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .modal {
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .close-btn:hover {
+      color: #000;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      padding: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-small:hover {
+      background: #e9ecef;
+    }
+
+    .btn-danger {
+      color: #dc3545;
+      border-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+      background: #fff5f5;
+    }
+
+    .tax-row {
+      background: #fff3cd;
+    }
+  </style>
 
   <script src="js/app.js"></script>
 </body>

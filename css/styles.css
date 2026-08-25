@@ -316,6 +316,52 @@ body {
   gap: 32px;
 }
 
+/* Tax Section */
+.tax-section {
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.tax-section label {
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.tax-section .btn {
+  border: 1px solid #ddd;
+  background: #f8f9fa;
+  color: #333;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.tax-section .btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.tax-section .btn:active {
+  background: #007bff;
+  color: white;
+  border-color: #0056b3;
+}
+
+/* Tax Row in Table */
+.tax-row {
+  background: #fff3cd;
+  font-weight: 500;
+}
+
+.price-row {
+  background: #f0f7ff;
+  font-weight: 600;
+}
+
 @media (max-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
